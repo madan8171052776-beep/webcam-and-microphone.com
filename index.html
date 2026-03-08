@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Google Search Settings (SEO) -->
+    <title>Lucky Sharma Wireless Camera - Mobile to PC Webcam</title>
+    <meta name="description" content="Lucky Sharma ki banayi hui best free tool jo mobile camera ko PC ka webcam banati hai bina kisi app ke.">
+    <meta name="keywords" content="Lucky Sharma, Mobile to PC Camera, Wireless Webcam, Free Mic, Browser Camera">
+    <meta name="author" content="Lucky Sharma">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .gradient-bg { background: linear-gradient(135deg, #0f172a, #334155, #0f172a); }
+        video { border-radius: 2rem; background: #000; width: 100%; max-width: 650px; border: 4px solid rgba(255,255,255,0.1); }
+        .mirror { transform: scaleX(-1); }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen p-4 flex flex-col items-center font-sans text-white">
+
+    <div class="max-w-3xl w-full">
+        <!-- Google Friendly Header -->
+        <header class="text-center mb-10 py-6">
+            <h1 class="text-5xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400">
+                Lucky Pro Cam
+            </h1>
+            <p class="text-gray-400 mt-3 text-lg">World's Easiest Mobile-to-PC Camera by Lucky Sharma</p>
+        </header>
+
+        <!-- Main Hub -->
+        <div id="setup-panel" class="glass p-10 rounded-[2.5rem] shadow-2xl text-center border border-white/10">
+            <h2 class="text-2xl font-bold mb-8 text-slate-800 italic underline">Kaise shuru karein?</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <button onclick="initRole('sender')" class="bg-gradient-to-br from-blue-600 to-blue-800 p-6 rounded-3xl font-bold hover:scale-105 transition-all shadow-xl">
+                    <span class="text-3xl block mb-2">📱</span>
+                    Mobile se Bhejo
+                </button>
+                <button onclick="initRole('receiver')" class="bg-gradient-to-br from-emerald-600 to-emerald-800 p-6 rounded-3xl font-bold hover:scale-105 transition-all shadow-xl">
+                    <span class="text-3xl block mb-2">💻</span>
+                    PC par Dekho
+                </button>
+            </div>
+            <p class="text-slate-500 mt-6 text-sm">Lucky Sharma Special Technology - No App Required</p>
+        </div>
+
+        <!-- Stream Display -->
+        <div id="stream-panel" class="hidden glass p-8 rounded-[2.5rem] shadow-2xl border border-white/10">
+            <div id="status" class="text-center mb-6 text-blue-600 font-black tracking-widest uppercase">Initializing...</div>
+            
+            <div class="flex justify-center">
+                <video id="main-video" autoplay playsinline muted class="mirror"></video>
+            </div>
+            
+            <div class="mt-10 flex flex-col gap-4">
+                <div id="sender-controls" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <button onclick="switchCamera()" class="bg-indigo-600 py-5 rounded-2xl font-black text-lg hover:bg-indigo-700 shadow-lg">
+                        🔄 Camera Badlo
+                    </button>
+                    <button onclick="location.reload()" class="bg-slate-800 py-5 rounded-2xl font-black text-lg">
+                        ⏹️ Band Karein
+                    </button>
+                </div>
+                
+                <div id="receiver-controls" class="hidden">
+                    <button onclick="unmute()" class="w-full bg-blue-500 py-6 rounded-3xl font-black text-2xl shadow-2xl animate-bounce">
+                        🔊 PC Sound On Karein
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEO Footer -->
+        <footer class="mt-12 text-center text-gray-500 text-sm">
+            <p>© 2026 Lucky Sharma Tech. All rights reserved.</p>
+            <p>Search 'Lucky Sharma Wireless Cam' on Google to find us.</p>
+        </footer>
+    </div>
+
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <script>
+        let peer;
+        let currentStream;
+        let currentFacingMode = "user"; 
+        const peerId = "lucky-pro-secure-" + window.location.hostname.replace(/\./g, '-'); 
+
+        function initRole(role) {
+            document.getElementById('setup-panel').classList.add('hidden');
+            document.getElementById('stream-panel').classList.remove('hidden');
+            if (role === 'sender') setupSender();
+            else setupReceiver();
+        }
+
+        async function setupSender() {
+            document.getElementById('sender-controls').classList.remove('hidden');
+            document.getElementById('status').innerText = "Lucky, Camera loading...";
+
+            try {
+                currentStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: currentFacingMode }, 
+                    audio: true 
+                }).catch(async () => {
+                    return await navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacingMode }, audio: false });
+                });
+
+                document.getElementById('main-video').srcObject = currentStream;
+
+                peer = new Peer();
+                peer.on('open', () => {
+                    document.getElementById('status').innerText = "Streaming Live! 📡";
+                    peer.call(peerId, currentStream);
+                });
+            } catch (err) {
+                alert("Lucky, please allow camera permission in browser settings!");
+            }
+        }
+
+        async function switchCamera() {
+            currentFacingMode = (currentFacingMode === "user") ? "environment" : "user";
+            if (currentStream) currentStream.getTracks().forEach(t => t.stop());
+            const v = document.getElementById('main-video');
+            if (currentFacingMode === "environment") v.classList.remove('mirror');
+            else v.classList.add('mirror');
+            setupSender();
+        }
+
+        function setupReceiver() {
+            document.getElementById('receiver-controls').classList.remove('hidden');
+            document.getElementById('status').innerText = "Waiting for Lucky's Mobile...";
+            peer = new Peer(peerId);
+            peer.on('call', (call) => {
+                call.answer();
+                call.on('stream', (s) => {
+                    const v = document.getElementById('main-video');
+                    v.srcObject = s;
+                    v.classList.remove('mirror');
+                    document.getElementById('status').innerText = "Connected Successfully! 🟢";
+                });
+            });
+        }
+
+        function unmute() {
+            const v = document.getElementById('main-video');
+            v.muted = false;
+            v.volume = 1.0;
+        }
+    </script>
+</body>
+</html>
